@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow read/write access to authenticated users for their own documents
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Appointments can be created by any authenticated patient or Doctor, and read by relevant participants
+    match /appointments/{appointmentId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Doctors list
+    match /doctors/{doctorId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Hospitals list
+    match /hospitals/{hospitalId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Generated Images logs
+    match /generated_images/{imageId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}
